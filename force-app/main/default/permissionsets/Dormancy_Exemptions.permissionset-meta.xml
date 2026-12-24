@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Exempt_from_Dormancy</name>
+    </customPermissions>
+    <description>Holds the Exempt from Dormancy custom permission. Assign to admin and integration users who must never be frozen or deactivated by the ladder.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Dormancy Exemptions</label>
+</PermissionSet>

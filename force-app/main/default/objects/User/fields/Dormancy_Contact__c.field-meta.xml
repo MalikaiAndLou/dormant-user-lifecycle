@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dormancy_Contact__c</fullName>
+    <description>Optional override for the dormancy ladder&apos;s actor. When set (for example to a team lead), this person — not the user&apos;s manager — receives the stage-2 action email and the transfer link. Leave blank to use the user&apos;s manager.</description>
+    <label>Dormancy Contact</label>
+    <relationshipName>Dormancy_Contact_Users</relationshipName>
+    <restrictedAdminField>false</restrictedAdminField>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Hierarchy</type>
+</CustomField>
