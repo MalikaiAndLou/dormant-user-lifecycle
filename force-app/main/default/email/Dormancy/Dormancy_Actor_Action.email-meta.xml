@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Stage 2 (day 60). Sent to the actor. It carries the records counts and the link to the Dormancy Case, where the reassignment happens.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Dormancy Actor Action</name>
+    <style>none</style>
+    <subject>Action needed: {!Dormancy_Case__c.Dormant_User__c} hasn&apos;t signed in for 60 days - reassign their records before the freeze on day 67</subject>
+    <textOnly>Hello {!Receiving_User.FirstName},
+
+{!Dormancy_Case__c.Dormant_User__c} last signed in to Salesforce on {!Dormancy_Case__c.Last_Login_Date__c}. Their account freezes in 7 days (day 67) and deactivates 30 days after that, when the license is reclaimed.
+
+Records still assigned to them: {!Dormancy_Case__c.Open_Cases_Count__c} open Cases, {!Dormancy_Case__c.Accounts_Count__c} Accounts, {!Dormancy_Case__c.Open_Opportunities_Count__c} open Opportunities, {!Dormancy_Case__c.Contacts_Count__c} Contacts, and {!Dormancy_Case__c.Open_Tasks_Count__c} open Tasks.
+
+Do the reassignment from the Dormancy Case record: {!Dormancy_Case__c.Link} - open it, pick the new owner, and transfer. Anything still assigned at deactivation moves to the backstop owner automatically.
+
+If this person signs in, the whole process stops.
+
+Thank you,
+Salesforce Administration</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

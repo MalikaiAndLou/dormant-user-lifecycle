@@ -1,0 +1,6 @@
+<html><body>
+<p>Hello {!Receiving_User.FirstName},</p>
+<p>{!Dormancy_Case__c.Dormant_User__c} (reports to {!Dormancy_Case__c.Actor__c}) has not signed in to Salesforce for 60 days and is in the license reclamation ladder: the account freezes on day 67 and deactivates 30 days later.</p>
+<p>{!Dormancy_Case__c.Actor__c} has the records list and the transfer tool. No action is needed from you - this is visibility, so the reclaimed license does not come as a surprise.</p>
+<p>Thank you,<br/>Salesforce Administration</p>
+</body></html>

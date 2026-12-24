@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Stage 1 (day 45). Sent to the dormant user.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Dormancy User Warning</name>
+    <style>none</style>
+    <subject>You haven&apos;t signed in to Salesforce in 45 days — sign in to keep your account</subject>
+    <textOnly>Hello {!Receiving_User.FirstName},
+
+Our records show you last signed in to Salesforce on {!Dormancy_Case__c.Last_Login_Date__c} - that is {!Dormancy_Case__c.Days_Inactive_At_Detection__c} days ago.
+
+Unused accounts are reclaimed under our license reclamation program, so the license can go to someone who will use it.
+
+Sign in within 15 days to keep your account active and stop this process. Signing in resets everything; no further action is needed.
+
+If you no longer need Salesforce, tell your manager - the license can go to someone who does.
+
+Thank you,
+Salesforce Administration</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

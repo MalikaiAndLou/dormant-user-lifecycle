@@ -1,0 +1,7 @@
+<html><body>
+<p>Hello {!Receiving_User.FirstName},</p>
+<p>{!Dormancy_Case__c.Dormant_User__c}'s Salesforce account was frozen today ({!Dormancy_Case__c.Freeze_Date__c}). The account deactivates in 30 days, and the license is reclaimed then.</p>
+<p>Records can still be reassigned from the Dormancy Case record until deactivation: {!Dormancy_Case__c.Link} Anything still assigned at deactivation moves to the backstop owner automatically.</p>
+<p>If this person is on leave or still needs the account, contact the admin - unfreezing is one click, but the ladder resumes if they don't sign in.</p>
+<p>Thank you,<br/>Salesforce Administration</p>
+</body></html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Stage 3 (day 67). Sent to the actor the day the freeze lands.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Dormancy Freeze Notice</name>
+    <style>none</style>
+    <subject>{!Dormancy_Case__c.Dormant_User__c}&apos;s Salesforce account is now frozen</subject>
+    <textOnly>Hello {!Receiving_User.FirstName},
+
+{!Dormancy_Case__c.Dormant_User__c}&apos;s Salesforce account was frozen today ({!Dormancy_Case__c.Freeze_Date__c}). The account deactivates in 30 days, and the license is reclaimed then.
+
+Records can still be reassigned from the Dormancy Case record until deactivation: {!Dormancy_Case__c.Link} Anything still assigned at deactivation moves to the backstop owner automatically.
+
+If this person is on leave or still needs the account, contact the admin - unfreezing is one click, but the ladder resumes if they don&apos;t sign in.
+
+Thank you,
+Salesforce Administration</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

@@ -1,0 +1,8 @@
+<html><body>
+<p>Hello {!Receiving_User.FirstName},</p>
+<p>You have not signed in to Salesforce since {!Dormancy_Case__c.Last_Login_Date__c}, despite the warning sent earlier in this process.</p>
+<p>Your account will be <b>frozen on day 67</b> and <b>deactivated 30 days after that</b>, and the license will be reclaimed.</p>
+<p>Your manager has been notified and given a list of the records you own, so they can be reassigned before the freeze.</p>
+<p>Sign in before the freeze date to stop this process. Signing in resets everything.</p>
+<p>Thank you,<br/>Salesforce Administration</p>
+</body></html>

@@ -1,0 +1,7 @@
+<html><body>
+<p>Hello {!Receiving_User.FirstName},</p>
+<p>{!Dormancy_Case__c.Dormant_User__c} was deactivated on {!Dormancy_Case__c.Deactivation_Date__c}; the license is back in the pool.</p>
+<p><b>Final counts of what was still assigned:</b> {!Dormancy_Case__c.Open_Cases_Count__c} Cases, {!Dormancy_Case__c.Accounts_Count__c} Accounts, {!Dormancy_Case__c.Open_Opportunities_Count__c} Opportunities, {!Dormancy_Case__c.Contacts_Count__c} Contacts, {!Dormancy_Case__c.Open_Tasks_Count__c} Tasks. Backstop applied: {!Dormancy_Case__c.Backstop_Applied__c}.</p>
+<p>The full history - every notice and transfer - is on Dormancy Case {!Dormancy_Case__c.Name}: {!Dormancy_Case__c.Link}</p>
+<p>Thank you,<br/>Salesforce Administration</p>
+</body></html>

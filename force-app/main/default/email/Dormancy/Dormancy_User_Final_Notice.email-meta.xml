@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Stage 2 (day 60). Sent to the dormant user.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Dormancy_User_Final_Notice</name>
+    <style>none</style>
+    <subject>Final notice: your Salesforce account will be frozen in 7 days</subject>
+    <textOnly>Hello {!Receiving_User.FirstName},
+
+You have not signed in to Salesforce since {!Dormancy_Case__c.Last_Login_Date__c}, despite the warning sent earlier in this process.
+
+Your account will be frozen on day 67 and deactivated 30 days after that, and the license will be reclaimed.
+
+Your manager has been notified and given a list of the records you own, so they can be reassigned before the freeze.
+
+Sign in before the freeze date to stop this process. Signing in resets everything.
+
+Thank you,
+Salesforce Administration</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

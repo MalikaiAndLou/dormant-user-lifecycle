@@ -1,0 +1,8 @@
+<html><body>
+<p>Hello {!Receiving_User.FirstName},</p>
+<p>Our records show you last signed in to Salesforce on {!Dormancy_Case__c.Last_Login_Date__c} - that is {!Dormancy_Case__c.Days_Inactive_At_Detection__c} days ago.</p>
+<p>Unused accounts are reclaimed under our license reclamation program, so the license can go to someone who will use it.</p>
+<p><b>Sign in within 15 days</b> to keep your account active and stop this process. Signing in resets everything; no further action is needed.</p>
+<p>If you no longer need Salesforce, tell your manager - the license can go to someone who does.</p>
+<p>Thank you,<br/>Salesforce Administration</p>
+</body></html>

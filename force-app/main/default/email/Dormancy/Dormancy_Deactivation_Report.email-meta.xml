@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Stage 4 (day 97). Sent to the actor and to the Admin Fallback Email. The final report.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Dormancy Deactivation Report</name>
+    <style>none</style>
+    <subject>Deactivated: {!Dormancy_Case__c.Dormant_User__c} - license reclaimed, final records report</subject>
+    <textOnly>Hello {!Receiving_User.FirstName},
+
+{!Dormancy_Case__c.Dormant_User__c} was deactivated on {!Dormancy_Case__c.Deactivation_Date__c}; the license is back in the pool.
+
+Final counts of what was still assigned: {!Dormancy_Case__c.Open_Cases_Count__c} Cases, {!Dormancy_Case__c.Accounts_Count__c} Accounts, {!Dormancy_Case__c.Open_Opportunities_Count__c} Opportunities, {!Dormancy_Case__c.Contacts_Count__c} Contacts, {!Dormancy_Case__c.Open_Tasks_Count__c} Tasks. Backstop applied: {!Dormancy_Case__c.Backstop_Applied__c}.
+
+The full history - every notice and transfer - is on Dormancy Case {!Dormancy_Case__c.Name}: {!Dormancy_Case__c.Link}
+
+Thank you,
+Salesforce Administration</textOnly>
+    <type>custom</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
