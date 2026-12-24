@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Admin_Fallback_Email__c</fullName>
+    <description>Where actor emails go when the dormant user has no manager and no dormancy contact override. Also receives the deactivation final report. Set to the Salesforce admin&apos;s real inbox.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Admin Fallback Email</label>
+    <required>false</required>
+    <type>Email</type>
+    <unique>false</unique>
+</CustomField>

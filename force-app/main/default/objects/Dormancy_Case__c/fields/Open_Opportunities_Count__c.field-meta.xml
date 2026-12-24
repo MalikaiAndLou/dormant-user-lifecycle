@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Open_Opportunities_Count__c</fullName>
+    <description>Open Opportunities owned by the dormant user, counted at escalation and again at deactivation.</description>
+    <externalId>false</externalId>
+    <label>Open Opportunities Count</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

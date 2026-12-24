@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dormant_User__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>The inactive user this case tracks. Required — a case with no user is meaningless</description>
+    <label>Dormant User</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Dormancy_Cases</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

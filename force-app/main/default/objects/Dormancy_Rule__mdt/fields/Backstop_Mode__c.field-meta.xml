@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Backstop_Mode__c</fullName>
+    <description>Who receives records still owned by the dormant user at deactivation. Actor = the person who got the stage-2 email. DefaultOwner = the user named in Backstop Default Owner. Cases follow Backstop Case Queue instead when that field is filled in.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Backstop Mode</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Actor</fullName>
+                <default>true</default>
+                <label>Actor</label>
+            </value>
+            <value>
+                <fullName>Default Owner</fullName>
+                <default>false</default>
+                <label>Default Owner</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

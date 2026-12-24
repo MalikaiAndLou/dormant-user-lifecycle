@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description>Open while the ladder is running. Closed - Returned when the user logs in. Closed - Deactivated at stage 4. Closed - Exempt if the user turns out to be exempt</description>
+    <label>Status</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Open</fullName>
+                <default>false</default>
+                <label>Open</label>
+            </value>
+            <value>
+                <fullName>Closed - Returned</fullName>
+                <default>false</default>
+                <label>Closed - Returned</label>
+            </value>
+            <value>
+                <fullName>Closed - Deactivated</fullName>
+                <default>false</default>
+                <label>Closed - Deactivated</label>
+            </value>
+            <value>
+                <fullName>Closed - Exempt</fullName>
+                <default>false</default>
+                <label>Closed - Exempt</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

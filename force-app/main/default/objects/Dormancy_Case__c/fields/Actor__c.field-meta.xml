@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Actor__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Who received the stage-2 action email: the user&apos;s dormancy contact override if set, otherwise the user&apos;s manager. Blank means the admin fallback email was used.</description>
+    <label>Actor</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Dormancy_Cases_As_Actor</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

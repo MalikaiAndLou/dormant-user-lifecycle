@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Backstop_Case_Queue__c</fullName>
+    <description>Developer name of the Case queue that receives leftover open Cases at deactivation (example: Support_Triage). Leave blank to send Cases to the Backstop Mode target like everything else.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Backstop Case Queue</label>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

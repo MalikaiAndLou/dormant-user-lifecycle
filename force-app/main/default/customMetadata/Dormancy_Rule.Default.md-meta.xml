@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Admin_Fallback_Email__c</field>
+        <value xsi:type="xsd:string">daniel.cadwell+useitorloseit@proton.me</value>
+    </values>
+    <values>
+        <field>Audience_Notice_Enabled__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Backstop_Case_Queue__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Backstop_Default_Owner__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Backstop_Mode__c</field>
+        <value xsi:type="xsd:string">Actor</value>
+    </values>
+    <values>
+        <field>Deactivate_After_Freeze_Days__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>Freeze_Grace_Days__c</field>
+        <value xsi:type="xsd:double">7.0</value>
+    </values>
+    <values>
+        <field>Manager_Notice_Days__c</field>
+        <value xsi:type="xsd:double">60.0</value>
+    </values>
+    <values>
+        <field>Template_Actor_Action__c</field>
+        <value xsi:type="xsd:string">Dormancy_Actor_Action</value>
+    </values>
+    <values>
+        <field>Template_Audience_Awareness__c</field>
+        <value xsi:type="xsd:string">Dormancy_Audience_Awareness</value>
+    </values>
+    <values>
+        <field>Template_Deactivation_Report__c</field>
+        <value xsi:type="xsd:string">Dormancy_Deactivation_Report</value>
+    </values>
+    <values>
+        <field>Template_Freeze_Notice__c</field>
+        <value xsi:type="xsd:string">Dormancy_Freeze_Notice</value>
+    </values>
+    <values>
+        <field>Template_User_Final_Notice__c</field>
+        <value xsi:type="xsd:string">Dormancy_User_Final_Notice</value>
+    </values>
+    <values>
+        <field>Template_User_Warning__c</field>
+        <value xsi:type="xsd:string">Dormancy_User_Warning</value>
+    </values>
+    <values>
+        <field>Warning_Days__c</field>
+        <value xsi:type="xsd:double">45.0</value>
+    </values>
+</CustomMetadata>

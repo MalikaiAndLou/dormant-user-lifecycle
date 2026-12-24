@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Audience_Notice_Enabled__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When checked, the skip-level manager (the actor&apos;s manager) receives the short awareness-only emails at stage 2 and at deactivation. Default checked.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Audience Notice Enabled</label>
+    <type>Checkbox</type>
+</CustomField>

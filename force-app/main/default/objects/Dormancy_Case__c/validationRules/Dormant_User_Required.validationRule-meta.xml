@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dormant_User_Required</fullName>
+    <active>true</active>
+    <description>A Dormancy Case exists to track one dormant user; without the Dormant User link the case is meaningless and the Flow cannot act on it. Lookups cannot be made universally required at the field level, so this rule enforces it for every entry point - screen,</description>
+    <errorConditionFormula>ISBLANK(Dormant_User__c)</errorConditionFormula>
+    <errorMessage>A Dormancy Case must name the dormant user.</errorMessage>
+</ValidationRule>

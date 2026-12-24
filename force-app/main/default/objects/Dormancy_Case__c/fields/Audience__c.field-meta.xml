@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Audience__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>· The actor&apos;s manager (skip-level). Receives awareness-only email when Audience Notice Enabled is checked in the Dormancy Rule.
+Stage · Stage__c · Picklist: Detected, Warned, Escalated, Frozen, Deactivated, Returned, Exempt · Where this user sits on the ladder right now. The scheduled Flow advances it; nothing else should move it by hand.</description>
+    <label>Audience</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Dormancy_Cases_As_Audience</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

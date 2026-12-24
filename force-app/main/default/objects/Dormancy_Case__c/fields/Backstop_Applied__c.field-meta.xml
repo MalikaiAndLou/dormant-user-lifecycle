@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Backstop_Applied__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Checked at deactivation if leftover records were auto-transferred to the backstop target. The details are in the Reassignment Log.</description>
+    <label>Backstop Applied</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
