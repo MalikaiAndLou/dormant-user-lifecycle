@@ -33,7 +33,7 @@ app uses it, so the design did not change; only the field type name did.
 Fix: chose Hierarchical Relationship and carried on with the same label,
 API name, and description.
 
-## A second, smaller clarification
+## A second, smaller clarification\
 
 On the Custom Permission page there is a section called "Required
 Custom Permissions." That is NOT where a permission set gets built or
