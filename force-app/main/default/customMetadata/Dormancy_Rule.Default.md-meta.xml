@@ -27,6 +27,10 @@
         <value xsi:type="xsd:double">30.0</value>
     </values>
     <values>
+        <field>Exempt_Profiles__c</field>
+        <value xsi:type="xsd:string">Analytics Cloud Integration User, Analytics Cloud Security User</value>
+    </values>
+    <values>
         <field>Freeze_Grace_Days__c</field>
         <value xsi:type="xsd:double">7.0</value>
     </values>

@@ -56,6 +56,21 @@
             </connector>
             <label>Skip Has Case</label>
         </rules>
+        <rules>
+            <name>Skip_Exempt_Profile</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Is_Exempt_Profile</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_Candidate_Users</targetReference>
+            </connector>
+            <label>Skip Exempt Profile</label>
+        </rules>
     </decisions>
     <decisions>
         <name>User_Back_Or_Exempt</name>
@@ -116,6 +131,11 @@
         <scale>2</scale>
     </formulas>
     <formulas>
+        <name>Is_Exempt_Profile</name>
+        <dataType>Boolean</dataType>
+        <expression>CONTAINS(&quot;,&quot; &amp; SUBSTITUTE({!Get_Dormancy_Rule.Exempt_Profiles__c}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;, &quot;,&quot; &amp; SUBSTITUTE({!Get_Candidate_Profile.Name}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;)</expression>
+    </formulas>
+    <formulas>
         <name>Warn_Cutoff</name>
         <dataType>DateTime</dataType>
         <expression>{!$Flow.CurrentDateTime} - {!Get_Dormancy_Rule.Warning_Days__c}</expression>
@@ -130,7 +150,7 @@
         <collectionReference>Get_Candidate_Users</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
-            <targetReference>Get_Candidate_Exemption</targetReference>
+            <targetReference>Get_Candidate_Profile</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>END_ELEMENT_1</targetReference>
@@ -293,6 +313,27 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Candidate_Profile</name>
+        <label>Get Candidate Profile</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Candidate_Exemption</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Candidate_Users.ProfileId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Profile</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Candidate_Users</name>
         <label>Get Candidate Users</label>
         <locationX>0</locationX>
@@ -301,7 +342,7 @@
         <connector>
             <targetReference>Loop_Candidate_Users</targetReference>
         </connector>
-        <filterLogic>1 AND 5 AND (2 OR (3 AND 4))</filterLogic>
+        <filterLogic>1 AND 5 AND 6 AND (2 OR (3 AND 4))</filterLogic>
         <filters>
             <field>IsActive</field>
             <operator>EqualTo</operator>
@@ -335,6 +376,13 @@
             <operator>NotEqualTo</operator>
             <value>
                 <stringValue>00egK00000Fa5zpQAB</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>UserType</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Standard</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
@@ -537,5 +585,5 @@
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
