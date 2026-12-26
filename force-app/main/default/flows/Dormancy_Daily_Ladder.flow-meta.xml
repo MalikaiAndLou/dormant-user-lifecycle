@@ -1,5 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Sends the user warning template to the dormant user. Related Record is the Dormancy Case so the template&apos;s case merge fields resolve against this case. Log Email on Send is off — the case&apos;s Warning Sent Date is the audit trail.</description>
+        <name>Send_Warning_Email</name>
+        <label>Send Warning Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Update_Case_Warned</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Stage_User.Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>You haven&apos;t signed in to Salesforce in {!Days_Inactive_Live} days — sign in to keep your account</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>Warning_Email_Body</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientId</name>
+        </inputParameters>
+        <inputParameters>
+            <name>relatedRecordId</name>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <decisions>
@@ -73,6 +123,39 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Routes each still-open case to the stage action that is due, using days inactive recomputed live. Warn Due: a Detected case at or past Warning Days gets the warning email. Escalate, Freeze, and Deactivate outcomes are added to this same decision in later batches.</description>
+        <name>Stage_Branch</name>
+        <label>Stage Branch</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Warn_Due</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Stage__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Detected</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Days_Inactive_Live</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Dormancy_Rule.Warning_Days__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Warning_Email</targetReference>
+            </connector>
+            <label>Warn Due</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>User_Back_Or_Exempt</name>
         <label>User Back Or Exempt</label>
         <locationX>0</locationX>
@@ -131,9 +214,21 @@
         <scale>2</scale>
     </formulas>
     <formulas>
+        <name>Days_Inactive_Live</name>
+        <dataType>Number</dataType>
+        <expression>{!$Flow.CurrentDate} - DATEVALUE(IF(ISNULL({!Get_Stage_User.LastLoginDate}), {!Get_Stage_User.CreatedDate}, {!Get_Stage_User.LastLoginDate}))</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
         <name>Is_Exempt_Profile</name>
         <dataType>Boolean</dataType>
         <expression>CONTAINS(&quot;,&quot; &amp; SUBSTITUTE({!Get_Dormancy_Rule.Exempt_Profiles__c}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;, &quot;,&quot; &amp; SUBSTITUTE({!Get_Candidate_Profile.Name}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;)</expression>
+    </formulas>
+    <formulas>
+        <description>The date this dormant user was last active in the org. Uses the user&apos;s Last Login Date when they have logged in before; for a user who has never logged in, it falls back to the date the user record was created, so the warning email always prints a real inactive-since date instead of a blank.</description>
+        <name>Last_Activity_Date</name>
+        <dataType>Date</dataType>
+        <expression>IF(ISNULL({!Get_Stage_User.LastLoginDate}), DATEVALUE({!Get_Stage_User.CreatedDate}), DATEVALUE({!Get_Stage_User.LastLoginDate}))</expression>
     </formulas>
     <formulas>
         <name>Warn_Cutoff</name>
@@ -153,7 +248,7 @@
             <targetReference>Get_Candidate_Profile</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
-            <targetReference>END_ELEMENT_1</targetReference>
+            <targetReference>Get_Stage_Cases</targetReference>
         </noMoreValuesConnector>
     </loops>
     <loops>
@@ -168,6 +263,20 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Get_Candidate_Users</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Loop_Stage_Cases</name>
+        <label>Loop Stage Cases.</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Stage_Cases</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Get_Stage_User</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>END_ELEMENT_1</targetReference>
         </noMoreValuesConnector>
     </loops>
     <processMetadataValues>
@@ -508,6 +617,48 @@
         <object>Dormancy_Case__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Stage_Cases</name>
+        <label>Get Stage Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Open</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Dormancy_Case__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Stage_User</name>
+        <label>Get Stage User.</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Stage_Branch</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Dormant_User__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <description>Closes the current Dormancy Case as Exempt: the dormant user holds the Dormancy Exemptions permission set, so the ladder never applies to them. Sets Stage = Exempt and Status = Closed - Exempt.</description>
         <name>Close_Case_As_Exempt</name>
@@ -570,6 +721,37 @@
         </inputAssignments>
         <object>Dormancy_Case__c</object>
     </recordUpdates>
+    <recordUpdates>
+        <description>Stamps the case after the warning sends: Stage = Warned and Warning Sent Date = today, so the next run measures escalation from the live stage instead of warning twice.</description>
+        <name>Update_Case_Warned</name>
+        <label>Update Case Warned</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Warned</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Warning_Sent_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -580,10 +762,16 @@
             <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
             <frequencyNumber>0</frequencyNumber>
-            <startDate>2026-12-23</startDate>
+            <startDate>2026-12-27</startDate>
             <startTime>02:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
+    <textTemplates>
+        <description>Body of the warning email sent to a dormant user when their case reaches the Warned stage, composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Wording mirrors the Dormancy User Warning email template. Uses the stage user&apos;s first name, the last-activity date (never blank), and the live days-inactive count.</description>
+        <name>Warning_Email_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hello {!Get_Stage_User.FirstName},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Our records show you last signed in to Salesforce on {!Last_Activity_Date} - that is {!Days_Inactive_Live} days ago.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Unused accounts are reclaimed under our license reclamation program, so the license can go to someone who will use it.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Sign in within 15 days to keep your account active and stop this process. Signing in resets everything; no further action is needed.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If you no longer need Salesforce, tell your manager - the license can go to someone who does.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you,&lt;/p&gt;&lt;p&gt;Salesforce Administration&lt;/p&gt;</text>
+    </textTemplates>
 </Flow>
