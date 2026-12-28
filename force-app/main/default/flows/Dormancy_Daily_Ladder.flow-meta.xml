@@ -1,6 +1,159 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <description>Sends the Actor Action email to whoever the Has Actor routing resolved: the case&apos;s Actor, or the Admin Fallback Email when the case has none. The body lists the dormant user&apos;s owned records with counts and hands over the transfer-page link (Record URL).</description>
+        <name>Send_Actor_Action_Email</name>
+        <label>Send Actor Action Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Send_Final_Notice_Email</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Actor_Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>Action needed: {!Get_Stage_User.Name} hasn&apos;t signed in for {!Days_Inactive_Live} days - reassign their records before the freeze</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Actor_Action_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Sends the Audience Awareness email to the case&apos;s Audience user: a heads-up that a dormant account in their org is about to be frozen, with the record counts the loops gathered.</description>
+        <name>Send_Audience_Awareness_Email</name>
+        <label>Send Audience Awareness Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Update_Case_Escalated</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Audience_User.Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>For awareness: dormant Salesforce account in your org - {!Get_Stage_User.Name}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Audience_Awareness_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Sends the Final Notice email to the dormant user: the account will be frozen when the Freeze Grace Days window runs out. Addressed and logged the same way as the Send Warning Email.</description>
+        <name>Send_Final_Notice_Email</name>
+        <label>Send Final Notice Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Send_Audience</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Stage_User.Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+                <stringValue>Final notice: your Salesforce account will be frozen in {!Freeze_Grace_Days} days</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Final_Notice_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
         <description>Sends the user warning template to the dormant user. Related Record is the Dormancy Case so the template&apos;s case merge fields resolve against this case. Log Email on Send is off — the case&apos;s Warning Sent Date is the audit trail.</description>
         <name>Send_Warning_Email</name>
         <label>Send Warning Email</label>
@@ -41,6 +194,9 @@
             </value>
         </inputParameters>
         <inputParameters>
+            <name>sendRichBody</name>
+        </inputParameters>
+        <inputParameters>
             <name>recipientId</name>
         </inputParameters>
         <inputParameters>
@@ -52,6 +208,259 @@
     </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Runs once per Account in Loop Owned Accounts: appends the account&apos;s line to Accounts List and adds one to Count Accounts. The resets - count to zero, list to blank - happen in Set Escalate Rule Values at the top of the branch, so the count and list are per dormant user, never cumulative.</description>
+        <name>Count_One_Account</name>
+        <label>Count One Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Accounts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Accounts_List</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Accounts_List_Next</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Owned_Accounts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Runs once per open Case in Loop Owned Open Cases: appends the case&apos;s line to Cases List and adds one to Count Open Cases. The resets - count to zero, list to blank - happen in Set Escalate Rule Values at the top of the branch, so the count and list are per dormant user, never cumulative.</description>
+        <name>Count_One_Case</name>
+        <label>Count One Case</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Cases</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Cases_List</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Cases_List_Next</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Owned_Open_Cases</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Runs once per Contact in Loop Owned Contacts: appends the contact&apos;s line to Contacts List and adds one to Count Contacts. The resets - count to zero, list to blank - happen in Set Escalate Rule Values at the top of the branch, so the count and list are per dormant user, never cumulative.</description>
+        <name>Count_One_Contact</name>
+        <label>Count One Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Contacts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Contacts_List</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Contacts_List_Next</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Owned_Contacts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Runs once per open Opportunity in Loop Owned Open Opps: appends the opportunity&apos;s line to Opportunities List and adds one to Count Open Opportunities. The resets - count to zero, list to blank - happen in Set Escalate Rule Values at the top of the branch, so the count and list are per dormant user, never cumulative.</description>
+        <name>Count_One_Opportunity</name>
+        <label>Count One Opportunity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Opportunities</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Opportunities_List</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Opportunities_List_Next</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Owned_Opportunities</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to Count Open Tasks for each open Task the loop walks. The reset to zero happens in Set Escalate Rule Values at the top of the branch, so the count is per dormant user, never cumulative.</description>
+        <name>Count_One_Task</name>
+        <label>Count One Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Tasks</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Owned_Tasks</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Fallback when the Dormancy Case has no Actor: the Actor Action email goes to the Dormancy Rule&apos;s Admin Fallback Email, and the email bodies call the recipient &apos;your Salesforce admin&apos;.</description>
+        <name>Set_Actor_Fallback</name>
+        <label>Set Actor Fallback</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Admin_Fallback_Email__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>your Salesforce admin</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Actor_Action_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Copies the Actor user&apos;s email and name into the Actor Email and Actor Name variables that the email bodies and send actions use.</description>
+        <name>Set_Actor_Info</name>
+        <label>Set Actor Info</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Actor_User.Email</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Fetch_Actor_User.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Actor_Action_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Two jobs at the top of the escalate branch: reads the freeze timing off the Dormancy Rule into variables so the email bodies merge live metadata values, and resets the five counts to zero and the four lists to blank. The resets matter because flow variables persist across case-loop iterations - without them, the second dormant user&apos;s email would carry the first user&apos;s records.</description>
+        <name>Set_Escalate_Rule_Values</name>
+        <label>Set Escalate Rule Values</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Freeze_Grace_Days</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Freeze_Grace_Days__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Deactivate_After_Freeze_Days</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Deactivate_After_Freeze_Days__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Open_Cases</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Accounts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Open_Opportunities</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Contacts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Open_Tasks</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Cases_List</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Accounts_List</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Opportunities_List</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Contacts_List</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_OGetOwnedOpenCases</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Writes the Case URL formula into the Record URL variable so the Actor Action text template can merge it.</description>
+        <name>Set_Record_URL</name>
+        <label>Set Record URL</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Record_URL</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Case_URL</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_Actor</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Decision_Candidate_Should_Open</name>
         <label>Decision — Candidate Should Open</label>
@@ -123,6 +532,65 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Routes the escalate branch by whether this Dormancy Case has an Actor. Has Actor: the Actor&apos;s own email and name are used. Default, no Actor: the Admin Fallback Email and the words &apos;your Salesforce admin&apos; are used instead, so the Actor Action email always has somewhere to go.</description>
+        <name>Has_Actor</name>
+        <label>Has Actor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Actor_Fallback</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Actor_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Actor__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Fetch_Actor_User</targetReference>
+            </connector>
+            <label>Has Actor</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Gates the Audience Awareness email: it sends only when the Dormancy Rule has Audience Notice Enabled checked AND this Dormancy Case names an Audience. Otherwise the branch skips straight to the case stamp.</description>
+        <name>Send_Audience</name>
+        <label>Send Audience</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Case_Escalated</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Audience_Applies</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Dormancy_Rule.Audience_Notice_Enabled__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Audience__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Audience_User</targetReference>
+            </connector>
+            <label>Send Audience</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Routes each still-open case to the stage action that is due, using days inactive recomputed live. Warn Due: a Detected case at or past Warning Days gets the warning email. Escalate, Freeze, and Deactivate outcomes are added to this same decision in later batches.</description>
         <name>Stage_Branch</name>
         <label>Stage Branch</label>
@@ -153,6 +621,28 @@
                 <targetReference>Send_Warning_Email</targetReference>
             </connector>
             <label>Warn Due</label>
+        </rules>
+        <rules>
+            <name>Escalate_Due</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Stage__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Warned</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Days_Inactive_Live</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Dormancy_Rule.Manager_Notice_Days__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Escalate_Rule_Values</targetReference>
+            </connector>
+            <label>Escalate Due</label>
         </rules>
     </decisions>
     <decisions>
@@ -195,7 +685,7 @@
             <label>Exempt</label>
         </rules>
     </decisions>
-    <description>Runs nightly. Opens Dormancy Cases for users who cross the warning threshold, advances each open case through warn → escalate → freeze → deactivate using the Dormancy Rule metadata, sends every ladder email, applies the deactivation backstop, and closes any case whose user has logged back in. Exempt users are skipped at every stage.</description>
+    <description>Runs nightly. Opens Dormancy Cases for users who cross the warning threshold and advances each open case through the ladder using the Dormancy Rule metadata: stage 1 warns the user, stage 2 escalates to the actor with the owned-records report. Closes any case whose user has logged back in. Exempt users are skipped at every stage. Freeze and deactivate stages are added to this same flow in Part 3.</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
@@ -203,9 +693,69 @@
     </ends>
     <environments>Default</environments>
     <formulas>
+        <description>One Account rendered as a single line for the Actor Action email list: just the account name. Built from the current item of Loop Owned Accounts.</description>
+        <name>Account_Line</name>
+        <dataType>String</dataType>
+        <expression>{!Loop_Owned_Accounts.Name}</expression>
+    </formulas>
+    <formulas>
+        <description>Prints None when the count is zero, otherwise the joined list — so the Actor Action email never shows a blank section</description>
+        <name>Accounts_List_Display</name>
+        <dataType>String</dataType>
+        <expression>IF({!Count_Accounts}=0,&quot;None&quot;,{!Accounts_List})</expression>
+    </formulas>
+    <formulas>
+        <description>The next value of Accounts List after appending the current Account Line: just the line when the list is blank, otherwise the existing list plus a semicolon separator plus the line. The Add One Account assignment writes this back into Accounts List on every iteration. The semicolon join keeps the whole list on one line of the plain-text Actor email.</description>
+        <name>Accounts_List_Next</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Accounts_List}), {!Account_Line}, {!Accounts_List} &amp; &quot;; &quot; &amp; {!Account_Line})</expression>
+    </formulas>
+    <formulas>
         <name>Actor_Id</name>
         <dataType>String</dataType>
         <expression>IF(NOT(ISNULL({!Loop_Candidate_Users.Dormancy_Contact__c})), {!Loop_Candidate_Users.Dormancy_Contact__c}, {!Loop_Candidate_Users.ManagerId})</expression>
+    </formulas>
+    <formulas>
+        <description>One open Case rendered as a single line for the Actor Action email list: case number, then subject. Built from the current item of Loop Owned Open Cases.</description>
+        <name>Case_Line</name>
+        <dataType>String</dataType>
+        <expression>{!Loop_Owned_Open_Cases.CaseNumber} &amp; &quot; - &quot; &amp; {!Loop_Owned_Open_Cases.Subject}</expression>
+    </formulas>
+    <formulas>
+        <description>The full URL of the current Dormancy Case, merged into the Actor Action email as the transfer-page link. Built from the org&apos;s partner server URL trimmed to the host, plus the case Id from the stage-cases loop.</description>
+        <name>Case_URL</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_530}, FIND(&quot;.salesforce.com&quot;, {!$Api.Partner_Server_URL_530}) + 14) &amp; &quot;/&quot; &amp; {!Loop_Stage_Cases.Id}</expression>
+    </formulas>
+    <formulas>
+        <description>Prints None when the count is zero, otherwise the joined list — so the Actor Action email never shows a blank section</description>
+        <name>Cases_List_Display</name>
+        <dataType>String</dataType>
+        <expression>IF({!Count_Open_Cases}=0,&quot;None&quot;,{!Cases_List})</expression>
+    </formulas>
+    <formulas>
+        <description>The next value of Cases List after appending the current Case Line: just the line when the list is blank, otherwise the existing list plus a semicolon separator plus the line. The Count One Case assignment writes this back into Cases List on every iteration. The semicolon join keeps the whole list on one line of the plain-text Actor email.</description>
+        <name>Cases_List_Next</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Cases_List}), {!Case_Line}, {!Cases_List} &amp; &quot;; &quot; &amp; {!Case_Line})</expression>
+    </formulas>
+    <formulas>
+        <description>One Contact rendered as a single line for the Actor Action email list: just the contact name. Built from the current item of Loop Owned Contacts.</description>
+        <name>Contact_Line</name>
+        <dataType>String</dataType>
+        <expression>{!Loop_Owned_Contacts.Name}</expression>
+    </formulas>
+    <formulas>
+        <description>Prints None when the count is zero, otherwise the joined list — so the Actor Action email never shows a blank section</description>
+        <name>Contacts_List_Display</name>
+        <dataType>String</dataType>
+        <expression>IF({!Count_Contacts}=0,&quot;None&quot;,{!Contacts_List})</expression>
+    </formulas>
+    <formulas>
+        <description>The next value of Contacts List after appending the current Contact Line: just the line when the list is blank, otherwise the existing list plus a semicolon separator plus the line. The Count One Contact assignment writes this back into Contacts List on every iteration. The semicolon join keeps the whole list on one line of the plain-text Actor email.</description>
+        <name>Contacts_List_Next</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Contacts_List}), {!Contact_Line}, {!Contacts_List} &amp; &quot;; &quot; &amp; {!Contact_Line})</expression>
     </formulas>
     <formulas>
         <name>Days_Inactive</name>
@@ -229,6 +779,24 @@
         <name>Last_Activity_Date</name>
         <dataType>Date</dataType>
         <expression>IF(ISNULL({!Get_Stage_User.LastLoginDate}), DATEVALUE({!Get_Stage_User.CreatedDate}), DATEVALUE({!Get_Stage_User.LastLoginDate}))</expression>
+    </formulas>
+    <formulas>
+        <description>Prints None when the count is zero, otherwise the joined list — so the Actor Action email never shows a blank section.</description>
+        <name>Opportunities_List_Display</name>
+        <dataType>String</dataType>
+        <expression>IF({!Count_Open_Opportunities}=0,&quot;None&quot;,{!Opportunities_List})</expression>
+    </formulas>
+    <formulas>
+        <description>The next value of Opportunities List after appending the current Opportunity Line: just the line when the list is blank, otherwise the existing list plus a semicolon separator plus the line. The Count One Opportunity assignment writes this back into Opportunities List on every iteration. The semicolon join keeps the whole list on one line of the plain-text Actor email.</description>
+        <name>Opportunities_List_Next</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Opportunities_List}), {!Opportunity_Line}, {!Opportunities_List} &amp; &quot;; &quot; &amp; {!Opportunity_Line})</expression>
+    </formulas>
+    <formulas>
+        <description>One open Opportunity rendered as a single line for the Actor Action email list: name, stage, and close date. Built from the current item of Loop Owned Open Opps.</description>
+        <name>Opportunity_Line</name>
+        <dataType>String</dataType>
+        <expression>{!Loop_Owned_Opportunities.Name}&amp; &quot; - &quot; &amp;TEXT({!Loop_Owned_Opportunities.StageName})&amp; &quot; - closes &quot; &amp; TEXT({!Loop_Owned_Opportunities.CloseDate})</expression>
     </formulas>
     <formulas>
         <name>Warn_Cutoff</name>
@@ -263,6 +831,81 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Get_Candidate_Users</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks every Account from Get Owned Accounts. For each one, the inner assignment appends the account&apos;s line to Accounts List and adds one to Count Accounts.</description>
+        <name>Loop_Owned_Accounts</name>
+        <label>Loop Owned Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Accounts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Account</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Owned_Open_Opps</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks every Contact from Get Owned Contacts. For each one, the inner assignment appends the contact&apos;s line to Contacts List and adds one to Count Contacts.</description>
+        <name>Loop_Owned_Contacts</name>
+        <label>Loop Owned Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Contact</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Owned_Open_Tasks</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks every open Case from Get Owned Open Cases. For each one, the inner assignment appends the case&apos;s line to Cases List and adds one to Count Open Cases.</description>
+        <name>Loop_Owned_Open_Cases</name>
+        <label>Loop Owned Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_OGetOwnedOpenCases</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Case</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Owned_Accounts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks every open Opportunity from Get Owned Open Opps. For each one, the inner assignment appends the opportunity&apos;s line to Opportunities List and adds one to Count Open Opportunities.</description>
+        <name>Loop_Owned_Opportunities</name>
+        <label>Loop Owned Opportunities</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Open_Opps</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Opportunity</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Owned_Contacts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks every open Task from Get Owned Open Tasks so the inner assignment can count them one by one. Tasks are counted, never listed - the Actor email reports the number only.</description>
+        <name>Loop_Owned_Tasks</name>
+        <label>Loop Owned Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Open_Tasks</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Task</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Set_Record_URL</targetReference>
         </noMoreValuesConnector>
     </loops>
     <loops>
@@ -352,6 +995,28 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
+        <description>Fetches the Actor user named on the current Dormancy Case so the Actor Action email can be addressed to them by name and email.</description>
+        <name>Fetch_Actor_User</name>
+        <label>Get Actor User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Actor_Info</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Actor__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Actor_User</name>
         <label>Get Actor User</label>
         <locationX>0</locationX>
@@ -366,6 +1031,28 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>Actor_Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Fetches the Audience user named on the current Dormancy Case so the awareness email can be addressed to them.</description>
+        <name>Get_Audience_User</name>
+        <label>Get Audience User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Audience_Awareness_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Audience__c</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -597,6 +1284,35 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Open Cases owned by the dormant user at escalation. Only the collection count is used - stamped on the Dormancy Case and merged into the Actor Action email.</description>
+        <name>Get_OGetOwnedOpenCases</name>
+        <label>Get Owned Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Owned_Open_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Open_Cases</name>
         <label>Get Open Cases</label>
         <locationX>0</locationX>
@@ -615,6 +1331,108 @@
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Dormancy_Case__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Accounts owned by the dormant user at escalation. Only the collection count is used - stamped on the Dormancy Case and merged into the Actor Action email.</description>
+        <name>Get_Owned_Accounts</name>
+        <label>Get Owned Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Owned_Accounts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Contacts owned by the dormant user at escalation. Only the collection count is used - stamped on the Dormancy Case and merged into the Actor Action email.</description>
+        <name>Get_Owned_Contacts</name>
+        <label>Get Owned Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Owned_Contacts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Open Opportunities owned by the dormant user at escalation. Only the collection count is used - stamped on the Dormancy Case and merged into the Actor Action email.</description>
+        <name>Get_Owned_Open_Opps</name>
+        <label>Get Owned Open Opps</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Owned_Opportunities</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Open Tasks assigned to the dormant user at escalation. Only the collection count is used - tasks are counted, never listed.</description>
+        <name>Get_Owned_Open_Tasks</name>
+        <label>Get Owned Open Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Owned_Tasks</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -722,6 +1540,67 @@
         <object>Dormancy_Case__c</object>
     </recordUpdates>
     <recordUpdates>
+        <description>Stamps the current Dormancy Case after the escalate sends: Stage to Escalated, Escalation Sent Date to today, and the five record counts gathered by the loops. Runs last on purpose, so a failed send never stamps the case.</description>
+        <name>Update_Case_Escalated</name>
+        <label>Update Case Escalated</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Accounts_Count__c</field>
+            <value>
+                <elementReference>Count_Accounts</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Contacts_Count__c</field>
+            <value>
+                <elementReference>Count_Contacts</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Escalation_Sent_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Cases_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Cases</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Opportunities_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Opportunities</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Tasks_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Tasks</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Escalated</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
         <description>Stamps the case after the warning sends: Stage = Warned and Warning Sent Date = today, so the next run measures escalation from the live stage instead of warning twice.</description>
         <name>Update_Case_Warned</name>
         <label>Update Case Warned</label>
@@ -762,16 +1641,199 @@
             <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
             <frequencyNumber>0</frequencyNumber>
-            <startDate>2026-12-27</startDate>
+            <startDate>2026-12-29</startDate>
             <startTime>02:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
     <status>Active</status>
     <textTemplates>
+        <description>Body of the stage-2 actor action email - the money email. Sent at escalation to the case Actor (the dormant user&apos;s manager or Dormancy Contact), or to the Admin Fallback Email when the case has no Actor. Carries the owned-records counts and lists and the link to the Dormancy Case transfer page. Composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Plain Text view on purpose: the Send Email Body input renders content as plain text, and a Rich Text template leaked raw HTML tags in the Part 1 proof run on 2026-12-26. Wording mirrors the Dormancy Actor Action email template.</description>
+        <name>Actor_Action_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hello,
+
+{!Get_Stage_User.Name} last signed in on {!Last_Activity_Date} - that is {!Days_Inactive_Live} days ago. Their account freezes in {!Freeze_Grace_Days} days and deactivates {!Deactivate_After_Freeze_Days} days after that, and the license will be reclaimed.
+
+Records still assigned to them:
+
+Open Cases ({!Count_Open_Cases}): {!Cases_List_Display}
+
+Accounts ({!Count_Accounts}): {!Accounts_List_Display}
+
+Open Opportunities ({!Count_Open_Opportunities}): {!Opportunities_List_Display}
+
+Contacts ({!Count_Contacts}): {!Contacts_List_Display}
+
+Open Tasks: {!Count_Open_Tasks} (count only - tasks are never listed)
+
+Do the reassignment here: {!Record_URL}
+Open the transfer page on the Dormancy Case, pick the new owner, click Transfer. Anything still assigned at deactivation moves to the backstop owner automatically.
+
+If this person signs in, the whole process stops.
+
+Thank you,
+Salesforce Administration</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Body of the stage-2 audience awareness email, sent at escalation to the case Audience (the Actor&apos;s manager) when Audience Notice Enabled is checked on the Dormancy Rule and the case has an Audience. Awareness only - it asks for no action. Composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Plain Text view on purpose: the Send Email Body input renders content as plain text, and a Rich Text template leaked raw HTML tags in the Part 1 proof run on 2026-12-26. Wording mirrors the Dormancy Audience Awareness email template.</description>
+        <name>Audience_Awareness_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hello,
+
+For awareness: {!Get_Stage_User.Name} (reports to {!Actor_Name}) has not signed in for {!Days_Inactive_Live} days and is in the license reclamation ladder. The account freezes in {!Freeze_Grace_Days} days and deactivates {!Deactivate_After_Freeze_Days} days after that.
+
+{!Actor_Name} has the records list and the transfer tool. No action is needed from you - this is visibility, so the reclaimed license is not a surprise.
+
+Thank you,
+Salesforce Administration</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Body of the stage-2 final notice email sent to the dormant user when their case escalates. Composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Plain Text view on purpose: the Send Email Body input renders content as plain text, and a Rich Text template leaked raw HTML tags in the Part 1 proof run on 2026-12-26. Wording mirrors the Dormancy User Final Notice email template.</description>
+        <name>Final_Notice_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hello {!Get_Stage_User.FirstName},
+
+You haven&apos;t signed in to Salesforce since {!Last_Activity_Date}, despite the warning sent earlier.
+
+This is the final notice. Your account will be frozen in {!Freeze_Grace_Days} days, and deactivated {!Deactivate_After_Freeze_Days} days after the freeze. Your license will be reclaimed.
+
+Your manager has been notified and given a list of the records you own so they can be reassigned. Sign in before the freeze to stop this process completely - signing in resets everything.
+
+Thank you,
+Salesforce Administration</text>
+    </textTemplates>
+    <textTemplates>
         <description>Body of the warning email sent to a dormant user when their case reaches the Warned stage, composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Wording mirrors the Dormancy User Warning email template. Uses the stage user&apos;s first name, the last-activity date (never blank), and the live days-inactive count.</description>
         <name>Warning_Email_Body</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
         <text>&lt;p&gt;Hello {!Get_Stage_User.FirstName},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Our records show you last signed in to Salesforce on {!Last_Activity_Date} - that is {!Days_Inactive_Live} days ago.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Unused accounts are reclaimed under our license reclamation program, so the license can go to someone who will use it.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Sign in within 15 days to keep your account active and stop this process. Signing in resets everything; no further action is needed.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If you no longer need Salesforce, tell your manager - the license can go to someone who does.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank you,&lt;/p&gt;&lt;p&gt;Salesforce Administration&lt;/p&gt;</text>
     </textTemplates>
+    <variables>
+        <description>Same, for Accounts.</description>
+        <name>Accounts_List</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Where the Actor Action email goes: the Actor user&apos;s email when the case has an Actor, otherwise the Dormancy Rule Admin Fallback Email. Set by assignment in the escalate branch after the Has Actor decision.</description>
+        <name>Actor_Email</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Display name merged into the escalate-stage email bodies: the Actor user&apos;s name when the case has an Actor, otherwise &apos;your Salesforce admin&apos;. Set by assignment in the escalate branch after the Has Actor decision.</description>
+        <name>Actor_Name</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Semicolon-joined one-line-per-record list of the dormant user&apos;s open Cases, built by the cases loop at escalation</description>
+        <name>Cases_List</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Same, for Contacts.</description>
+        <name>Contacts_List</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Accounts owned by the dormant user, counted at escalation.</description>
+        <name>Count_Accounts</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Contacts owned by the dormant user, counted at escalation.</description>
+        <name>Count_Contacts</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Open Cases owned by the dormant user, counted at escalation by the Get Open Cases Count element.</description>
+        <name>Count_Open_Cases</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Open Opportunities owned by the dormant user, counted at escalation.</description>
+        <name>Count_Open_Opportunities</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Open Tasks assigned to the dormant user, counted at escalation. Reported as a count only; tasks are never listed.</description>
+        <name>Count_Open_Tasks</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Days after the freeze before the user is deactivated and the license reclaimed, read from the Dormancy Rule Deactivate After Freeze Days by the Set Escalate Rule Values assignment. Merged into the escalate-stage email bodies.</description>
+        <name>Deactivate_After_Freeze_Days</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Days between the stage-2 escalation and the freeze, read from the Dormancy Rule Freeze Grace Days by the Set Escalate Rule Values assignment at the top of the escalate branch. Merged into the Final Notice, Actor Action, and Audience Awareness bodies so the wording always matches the metadata.</description>
+        <name>Freeze_Grace_Days</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Same, for open Opportunities.</description>
+        <name>Opportunities_List</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Full URL of the Dormancy Case record, built by an assignment in the escalate branch and merged into the Actor Action body as the transfer-page link.</description>
+        <name>Record_URL</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Rich-text copy of the Warning_Email_Body template. The Send Email action will not accept a text template resource in its Rich-Text-Formatted Body input, so the template is assigned into this variable first and the variable is used there.</description>
+        <name>Warning_Body_Rich</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
