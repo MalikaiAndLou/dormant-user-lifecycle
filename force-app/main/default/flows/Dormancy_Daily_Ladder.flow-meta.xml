@@ -3452,8 +3452,14 @@ Salesforce Administration</text>
     <textTemplates>
         <description>Body of the email sent to the actor when a dormant user is frozen at stage 3.</description>
         <name>Freeze_Notice_Body</name>
-        <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!Actor_Name},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;{!Get_Stage_User.Name} has not signed in to Salesforce for {!Days_Inactive_Live} days. The escalation notice went out, the grace period has passed, and their account has now been frozen.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Nothing they own has moved. If any of their records still need a new owner, open Dormancy Case {!Loop_Stage_Cases.Name} and use Reassign Records.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If {!Get_Stage_User.Name} does not sign in, the account will be deactivated and the license reclaimed in {!Get_Dormancy_Rule.Deactivate_After_Freeze_Days__c} days.&lt;/p&gt;</text>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!Actor_Name},
+
+{!Get_Stage_User.Name} has not signed in to Salesforce for {!Days_Inactive_Live} days. The escalation notice went out, the grace period has passed, and their account has now been frozen.
+
+Nothing they own has moved. If any of their records still need a new owner, open Dormancy Case {!Loop_Stage_Cases.Name} and use Reassign Records.
+
+If {!Get_Stage_User.Name} does not sign in, the account will be deactivated and the license reclaimed in {!Get_Dormancy_Rule.Deactivate_After_Freeze_Days__c} days.</text>
     </textTemplates>
     <textTemplates>
         <description>Body of the warning email sent to a dormant user when their case reaches the Warned stage, composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Wording mirrors the Dormancy User Warning email template. Uses the stage user&apos;s first name, the last-activity date (never blank), and the live days-inactive count.</description>
