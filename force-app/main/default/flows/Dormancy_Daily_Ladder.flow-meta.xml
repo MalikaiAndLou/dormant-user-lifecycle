@@ -690,6 +690,91 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Adds one to the remaining-Accounts counter for each Account the verification recount found.</description>
+        <name>Count_One_Remaining_Account</name>
+        <label>Count One Remaining Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Remaining_Accounts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Remaining_Accounts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the remaining-Cases counter for each Case the verification recount found.</description>
+        <name>Count_One_Remaining_Case</name>
+        <label>Count One Remaining Case</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Cases</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Cases</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the remaining-Contacts counter for each Contact the verification recount found</description>
+        <name>Count_One_Remaining_Contact</name>
+        <label>Count One Remaining Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Remaining_Contacts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Remaining_Contacts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the remaining-Opportunities counter for each Opportunity the verification recount found.</description>
+        <name>Count_One_Remaining_Opportunity</name>
+        <label>Count One Remaining Opportunity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Opportunities</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Opportunities</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Description: Adds one to the remaining-Tasks counter for each Task the verification recount found.</description>
+        <name>Count_One_Remaining_Task</name>
+        <label>Count One Remaining Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Tasks</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Tasks</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Adds one to Count Open Tasks for each open Task the loop walks. The reset to zero happens in Set Escalate Rule Values at the top of the branch, so the count is per dormant user, never cumulative.</description>
         <name>Count_One_Task</name>
         <label>Count One Task</label>
@@ -934,6 +1019,41 @@
         </assignmentItems>
         <assignmentItems>
             <assignToReference>Count_Open_Tasks</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Cases</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Remaining_Accounts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Opportunities</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Remaining_Contacts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Remaining_Open_Tasks</assignToReference>
             <operator>Assign</operator>
             <value>
                 <numberValue>0.0</numberValue>
@@ -1772,7 +1892,7 @@
         <label>Deact Open Opportunities</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>Get_Owned_Open_Opps</collectionReference>
+        <collectionReference>Get_Deact_Open_Opps</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
             <targetReference>Count_One_Deact_Opportunity</targetReference>
@@ -1801,7 +1921,7 @@
         <label>Loop Deact Accounts</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>Get_Owned_Accounts</collectionReference>
+        <collectionReference>Get_Deact_Accounts</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
             <targetReference>Count_One_Deact_Account</targetReference>
@@ -1816,7 +1936,7 @@
         <label>Loop Deact Contacts</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>Get_Owned_Contacts</collectionReference>
+        <collectionReference>Get_Deact_Contacts</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
             <targetReference>Count_One_Deact_Contact</targetReference>
@@ -1846,7 +1966,7 @@
         <label>Loop Deact Open Tasks</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>Get_Owned_Open_Tasks</collectionReference>
+        <collectionReference>Get_Deact_Open_Tasks</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
             <targetReference>Count_One_Deact_Task</targetReference>
@@ -1942,6 +2062,81 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Set_Record_URL</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>: Walks the verification recount of Accounts so each one left behind can be counted.</description>
+        <name>Loop_Remaining_Accounts</name>
+        <label>Loop Remaining Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Remaining_Accounts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Remaining_Account</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Remaining_Open_Opps</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the verification recount of Contacts so each one left behind can be counted.</description>
+        <name>Loop_Remaining_Contacts</name>
+        <label>Loop Remaining Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Remaining_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Remaining_Contact</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Remaining_Open_Tasks</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the verification recount of open Cases so each one left behind can be counted.</description>
+        <name>Loop_Remaining_Open_Cases</name>
+        <label>Loop Remaining Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Remaining_Open_Cases</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Remaining_Case</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Remaining_Accounts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the verification recount of open Opportunities so each one left behind can be counted.</description>
+        <name>Loop_Remaining_Open_Opportunities</name>
+        <label>Loop Remaining Open Opportunities</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Remaining_Open_Opps</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Remaining_Opportunity</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Remaining_Contacts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the verification recount of open Tasks so each one left behind can be counted.</description>
+        <name>Loop_Remaining_Open_Tasks</name>
+        <label>Loop Remaining Open Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Remaining_Open_Tasks</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Remaining_Task</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Deactivate_Dormant_User</targetReference>
         </noMoreValuesConnector>
     </loops>
     <loops>
@@ -2333,7 +2528,7 @@
                 <elementReference>Get_Stage_User.Id</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Account</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
@@ -2399,7 +2594,7 @@
                 <elementReference>Get_Stage_User.Id</elementReference>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Contact</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
@@ -2457,7 +2652,7 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Opportunity</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
@@ -2486,7 +2681,7 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>Task</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
@@ -2800,6 +2995,137 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>Verification recount: all Accounts still owned by the dormant user after the owner transfer. Anything found here did not move.</description>
+        <name>Get_Remaining_Accounts</name>
+        <label>Get Remaining Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Remaining_Accounts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Verification recount: all Contacts still owned by the dormant user after the owner transfer. Anything found here did not move.</description>
+        <name>Get_Remaining_Contacts</name>
+        <label>Get Remaining Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Remaining_Contacts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Verification recount: all open Cases still owned by the dormant user after the owner transfer. Anything found here did not move.</description>
+        <name>Get_Remaining_Open_Cases</name>
+        <label>Get Remaining Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Verification recount: all open Opportunities still owned by the dormant user after the owner transfer. Anything found here did not move.</description>
+        <name>Get_Remaining_Open_Opps</name>
+        <label>Get Remaining Open Opps</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Opportunities</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>: Verification recount: all open Tasks still owned by the dormant user after the owner transfer. Anything found here did not move.</description>
+        <name>Get_Remaining_Open_Tasks</name>
+        <label>Get Remaining Open Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Remaining_Open_Tasks</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Stage_Cases</name>
         <label>Get Stage Cases</label>
         <locationX>0</locationX>
@@ -2985,7 +3311,7 @@
         <inputAssignments>
             <field>Accounts_Count__c</field>
             <value>
-                <elementReference>Count_Accounts</elementReference>
+                <elementReference>Remaining_Accounts</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -2997,7 +3323,7 @@
         <inputAssignments>
             <field>Contacts_Count__c</field>
             <value>
-                <elementReference>Count_Contacts</elementReference>
+                <elementReference>Remaining_Contacts</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -3015,19 +3341,19 @@
         <inputAssignments>
             <field>Open_Cases_Count__c</field>
             <value>
-                <elementReference>Count_Open_Cases</elementReference>
+                <elementReference>Remaining_Open_Cases</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Open_Opportunities_Count__c</field>
             <value>
-                <elementReference>Count_Open_Opportunities</elementReference>
+                <elementReference>Remaining_Open_Opportunities</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Open_Tasks_Count__c</field>
             <value>
-                <elementReference>Count_Open_Tasks</elementReference>
+                <elementReference>Remaining_Open_Tasks</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -3319,7 +3645,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Deactivate_Dormant_User</targetReference>
+            <targetReference>Get_Remaining_Open_Cases</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -3625,6 +3951,51 @@ If {!Get_Stage_User.Name} does not sign in, the account will be deactivated and 
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Accounts still owned by the dormant user after the deactivation transfer, from the verification recount. 0 on a clean run.</description>
+        <name>Remaining_Accounts</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Contacts still owned by the dormant user after the deactivation transfer, from the verification recount. 0 on a clean run.</description>
+        <name>Remaining_Contacts</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Cases still owned by the dormant user AFTER the deactivation transfer, from the verification recount. Written to the case so a closed case shows what was left behind (0 on a clean run), not what was counted before the move.</description>
+        <name>Remaining_Open_Cases</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Open Opportunities still owned by the dormant user after the deactivation transfer, from the verification recount. 0 on a clean run.</description>
+        <name>Remaining_Open_Opportunities</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Contacts still owned by the dormant user after the deactivation transfer, from the verification recount. 0 on a clean run.</description>
+        <name>Remaining_Open_Tasks</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
     </variables>
     <variables>
         <description>Rich-text copy of the Warning_Email_Body template. The Send Email action will not accept a text template resource in its Rich-Text-Formatted Body input, so the template is assigned into this variable first and the variable is used there.</description>
