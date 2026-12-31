@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <description>Switches the dormant user off through the DormancyDeactivateAction Apex @future method, in its own transaction, so the record transfers ahead of it cannot trip the mixed-DML rule. Replaces the Update Records element that faulted in the Dec 31 debug proof.</description>
+        <name>Deactivate_Dormant_User</name>
+        <label>Deactivate Dormant User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>DormancyDeactivateAction</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Update_Case_Deactivated</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>userIds</name>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>DormancyDeactivateAction</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
         <description>Calls the DormancyFreezeAction invocable Apex to set UserLogin.IsFrozen for the dormant user. Flow cannot update UserLogin, which is why this step is Apex.</description>
         <name>Freeze_Dormant_User</name>
         <label>Freeze Dormant User</label>
@@ -3297,7 +3319,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_Deactivate_User</targetReference>
+            <targetReference>Deactivate_Dormant_User</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -3321,31 +3343,6 @@
             </value>
         </inputAssignments>
         <object>Task</object>
-    </recordUpdates>
-    <recordUpdates>
-        <description>Switches the dormant user off once everything they owned has been handed over.</description>
-        <name>Update_Deactivate_User</name>
-        <label>Update Deactivate User</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Update_Case_Deactivated</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Stage_User.Id</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>IsActive</field>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </inputAssignments>
-        <object>User</object>
     </recordUpdates>
     <start>
         <locationX>0</locationX>
