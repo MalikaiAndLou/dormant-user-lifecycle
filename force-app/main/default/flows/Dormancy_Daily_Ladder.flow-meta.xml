@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <description>Calls the DormancyFreezeAction invocable Apex to set UserLogin.IsFrozen for the dormant user. Flow cannot update UserLogin, which is why this step is Apex.</description>
+        <name>Freeze_Dormant_User</name>
+        <label>Freeze Dormant User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>DormancyFreezeAction</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Set_Freeze_Message</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>userId</name>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>DormancyFreezeAction</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
         <description>Sends the Actor Action email to whoever the Has Actor routing resolved: the case&apos;s Actor, or the Admin Fallback Email when the case has none. The body lists the dormant user&apos;s owned records with counts and hands over the transfer-page link (Record URL).</description>
         <name>Send_Actor_Action_Email</name>
         <label>Send Actor Action Email</label>
@@ -103,6 +126,159 @@
         <versionString>3.0.1</versionString>
     </actionCalls>
     <actionCalls>
+        <description>Tells the admin deactivation was skipped because the user is exempt; unfreezing stays a manual admin call.</description>
+        <name>Send_Deactivation_Exempt_Email</name>
+        <label>Send Deactivation Exempt Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Dormancy_Rule.Admin_Fallback_Email__c</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>fxDeactExemptSubject</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Deactivation_Exempt_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Sends the deactivation report to the Audience user.</description>
+        <name>Send_Deactivation_Report_Audience</name>
+        <label>Send Deactivation Report Audience</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Deact_Audience_User.Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>fxDeactivationSubject</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Deactivation_Report_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Sends the deactivation report to the Actor, or to the admin fallback.</description>
+        <name>Send_Deactivation_Report_Email</name>
+        <label>Send Deactivation Report Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Deact_Audience_Check</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Actor_Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>fxDeactivationSubject</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Deactivation_Report_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
         <description>Sends the Final Notice email to the dormant user: the account will be frozen when the Freeze Grace Days window runs out. Addressed and logged the same way as the Send Warning Email.</description>
         <name>Send_Final_Notice_Email</name>
         <label>Send Final Notice Email</label>
@@ -140,6 +316,108 @@
             <value>
                 <inputConfiguratorMode>Custom</inputConfiguratorMode>
                 <stringValue>{!Final_Notice_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Emails the admin fallback address when a freeze attempt fails, carrying the Apex message, so the failure is seen the same morning it happens.</description>
+        <name>Send_Freeze_Failure_Email</name>
+        <label>Send Freeze Failure Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Get_Dormancy_Rule.Admin_Fallback_Email__c</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>fxFreezeFailureSubject</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Freeze_Failure_Body}</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>3.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <description>Emails the actor (or the admin fallback) that the dormant user&apos;s account has been frozen, what happens next, and when deactivation follows.</description>
+        <name>Send_Freeze_Notice_Email</name>
+        <label>Send Freeze Notice Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Update_Case_Frozen</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>Actor_Email</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>fxFreezeSubject</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>{!Freeze_Notice_Body}</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -281,6 +559,91 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Adds one to the Account counter for each account the loop walks.</description>
+        <name>Count_One_Deact_Account</name>
+        <label>Count One Deact Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Accounts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Deact_Accounts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the open-Case counter for each case the loop walks.</description>
+        <name>Count_One_Deact_Case</name>
+        <label>Count One Deact Case</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Cases</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Deact_Open_Cases</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the Contact counter for each contact the loop walks.</description>
+        <name>Count_One_Deact_Contact</name>
+        <label>Count One Deact Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Contacts</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Deact_Contacts</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the open-Opportunity counter for each opportunity the loop walks.</description>
+        <name>Count_One_Deact_Opportunity</name>
+        <label>Count One Deact Opportunity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Opportunities</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Deact_Open_Opportunities</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Adds one to the open-Task counter for each task the loop walks.</description>
+        <name>Count_One_Deact_Task</name>
+        <label>Count One Deact Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Tasks</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Deact_Open_Tasks</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Runs once per open Opportunity in Loop Owned Open Opps: appends the opportunity&apos;s line to Opportunities List and adds one to Count Open Opportunities. The resets - count to zero, list to blank - happen in Set Escalate Rule Values at the top of the branch, so the count and list are per dormant user, never cumulative.</description>
         <name>Count_One_Opportunity</name>
         <label>Count One Opportunity</label>
@@ -370,6 +733,195 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Points the transfer target at the Actor.</description>
+        <name>Set_Backstop_Target_From_Actor</name>
+        <label>Set Backstop Target From Actor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Backstop_Target_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Actor_User.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Backstop_Target_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Actor_User.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Set_Case_Target_Default</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Points the transfer target at the rule&apos;s default owner.</description>
+        <name>Set_Backstop_Target_From_Default</name>
+        <label>Set Backstop Target From Default</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Backstop_Target_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Default_Owner.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Backstop_Target_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Default_Owner.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Set_Case_Target_Default</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Defaults the case-transfer target to the record-transfer target; the queue check can override it.</description>
+        <name>Set_Case_Target_Default</name>
+        <label>Set Case Target Default</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Backstop_Case_Target_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Backstop_Target_Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Backstop_Case_Target_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Backstop_Target_Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Case_Queue_Check</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Points the case-transfer target at the queue.</description>
+        <name>Set_Case_Target_From_Queue</name>
+        <label>Set Case Target From Queue</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Backstop_Case_Target_Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Case_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Backstop_Case_Target_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Backstop_Case_Queue.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Deact_Cases_Owner</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Falls back to the admin address and a generic greeting when the case has no Actor.</description>
+        <name>Set_Deact_Actor_Fallback</name>
+        <label>Set Deact Actor Fallback</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Admin_Fallback_Email__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>your Salesforce admin </stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Deactivation_Report_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Uses the real Actor&apos;s email and name in the deactivation report.</description>
+        <name>Set_Deact_Actor_Info</name>
+        <label>Set Deact Actor Info</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Deact_Actor_User.Email</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Deact_Actor_User.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Deactivation_Report_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Zeroes the five shared record counters so the deactivation recount starts clean for this case.</description>
+        <name>Set_Deactivate_Rule_Values</name>
+        <label>Set Deactivate Rule Values</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Count_Open_Cases</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Accounts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Open_Opportunities</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Contacts</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Count_Open_Tasks</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Deactivation_Exemption_Assignment</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Two jobs at the top of the escalate branch: reads the freeze timing off the Dormancy Rule into variables so the email bodies merge live metadata values, and resets the five counts to zero and the four lists to blank. The resets matter because flow variables persist across case-loop iterations - without them, the second dormant user&apos;s email would carry the first user&apos;s records.</description>
         <name>Set_Escalate_Rule_Values</name>
         <label>Set Escalate Rule Values</label>
@@ -445,6 +997,71 @@
         </connector>
     </assignments>
     <assignments>
+        <description>Freeze-stage copy of Set Actor Fallback: when the case names no actor, the freeze notice goes to the rule&apos;s admin fallback email under a generic name.</description>
+        <name>Set_Freeze_Actor_Fallback</name>
+        <label>Set Freeze Actor Fallback</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Admin_Fallback_Email__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>your Salesforce admin</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Freeze_Notice_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Freeze-stage copy of Set Actor Info: loads the freeze notice recipient&apos;s email and full name from the actor&apos;s User record.</description>
+        <name>Set_Freeze_Actor_Info</name>
+        <label>Set Freeze Actor Info</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Actor_Email</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Freeze_Actor_User.Email</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Actor_Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Freeze_Actor_User.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Freeze_Notice_Email</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Copies the Apex action&apos;s Message output into the Freeze Message variable, where the failure log formula and the admin email can read it.</description>
+        <name>Set_Freeze_Message</name>
+        <label>Set Freeze Message</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Freeze_Message</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Freeze_Dormant_User.message</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Freeze_Result</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <description>Writes the Case URL formula into the Record URL variable so the Actor Action text template can merge it.</description>
         <name>Set_Record_URL</name>
         <label>Set Record URL</label>
@@ -461,6 +1078,150 @@
             <targetReference>Has_Actor</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <description>Uses the case&apos;s Actor as the transfer target when the rule mode is Actor and the case has one.</description>
+        <name>Backstop_Target_Check</name>
+        <label>Backstop Target Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Backstop_Default_Owner</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Actor_Is_Target</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Dormancy_Rule.Backstop_Mode__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Actor</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Actor__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Backstop_Actor_User</targetReference>
+            </connector>
+            <label>Actor Is Target</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sends open Cases to the rule&apos;s queue instead of the backstop person, when a queue is named.</description>
+        <name>Case_Queue_Check</name>
+        <label>Case Queue Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Deact_Cases_Owner</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Queue_Is_Set</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Dormancy_Rule.Backstop_Case_Queue__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Backstop_Case_Queue</targetReference>
+            </connector>
+            <label>Queue Is Set</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Sends the report to the case&apos;s Audience user when audience notice is on and the case has one.</description>
+        <name>Deact_Audience_Check</name>
+        <label>Deact Audience Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Audience_To_Notify</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Dormancy_Rule.Audience_Notice_Enabled__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Audience__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Deact_Audience_User</targetReference>
+            </connector>
+            <label>Audience To Notify</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Routes the actor name and email to the real Actor when the case has one.</description>
+        <name>Deact_Has_Actor</name>
+        <label>Deact Has Actor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Deact_Actor_Fallback</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Deact_Actor_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Actor__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Deact_Actor_User</targetReference>
+            </connector>
+            <label>Deact Actor Present</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>An exempt user is never deactivated; the case closes as Exempt and the admin is notified.</description>
+        <name>Deactivation_Exempt_Check</name>
+        <label>Deactivation_Exempt_Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Deact_Open_Cases</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Deactivation_Exempt</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Exemption_Assignment.PermissionSetId</leftValueReference>
+                <operator>WasSet</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Close_Deactivation_Case_As_Exempt</targetReference>
+            </connector>
+            <label>Exempt</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Decision_Candidate_Should_Open</name>
         <label>Decision — Candidate Should Open</label>
@@ -529,6 +1290,84 @@
                 <targetReference>Loop_Candidate_Users</targetReference>
             </connector>
             <label>Skip Exempt Profile</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Last exemption gate before the freeze. If the dormant user holds the Dormancy Exemptions permission set, the case closes as Exempt and the user is never frozen.</description>
+        <name>Freeze_Exempt_Check</name>
+        <label>Freeze Exempt Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Freeze_Dormant_User</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Freeze_Exempt</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Freeze_Exemption_Assignment.PermissionSetId</leftValueReference>
+                <operator>WasSet</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Close_Freeze_Case_As_Exempt</targetReference>
+            </connector>
+            <label>Exempt</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Freeze-stage copy of Has Actor: decides whether the freeze notice goes to the case&apos;s named actor or to the admin fallback address.</description>
+        <name>Freeze_Has_Actor</name>
+        <label>Freeze Has Actor</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Freeze_Actor_Fallback</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Freeze_Actor_Present</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Actor__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Freeze_Actor_User</targetReference>
+            </connector>
+            <label>Has Actor</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Branches on the Apex result. Success continues to the freeze notice and the case stamp; anything else takes the failure path, which logs the message and emails the admin. A failed freeze never passes silently.</description>
+        <name>Freeze_Result</name>
+        <label>Freeze Result</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Case_Freeze_Failed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Freeze_Succeeded</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Freeze_Dormant_User.success</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Freeze_Has_Actor</targetReference>
+            </connector>
+            <label>Freeze Succeeded</label>
         </rules>
     </decisions>
     <decisions>
@@ -644,6 +1483,50 @@
             </connector>
             <label>Escalate Due</label>
         </rules>
+        <rules>
+            <name>Freeze_Due</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Stage__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Escalated</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Days_Since_Escalation</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Dormancy_Rule.Freeze_Grace_Days__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Freeze_Exemption_Assignment</targetReference>
+            </connector>
+            <label>Freeze Due</label>
+        </rules>
+        <rules>
+            <name>Deactivate_Due</name>
+            <conditionLogic>1 AND 2</conditionLogic>
+            <conditions>
+                <leftValueReference>Loop_Stage_Cases.Stage__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Frozen</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Days_Since_Freeze</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Dormancy_Rule.Deactivate_After_Freeze_Days__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Deactivate_Rule_Values</targetReference>
+            </connector>
+            <label>Deactivate Due</label>
+        </rules>
     </decisions>
     <decisions>
         <name>User_Back_Or_Exempt</name>
@@ -716,6 +1599,12 @@
         <expression>IF(NOT(ISNULL({!Loop_Candidate_Users.Dormancy_Contact__c})), {!Loop_Candidate_Users.Dormancy_Contact__c}, {!Loop_Candidate_Users.ManagerId})</expression>
     </formulas>
     <formulas>
+        <description>Appends the dated BACKSTOP line (counts moved, targets named) to the case Reassignment Log without erasing earlier lines.</description>
+        <name>Backstop_Log_Append</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Loop_Stage_Cases.Reassignment_Log__c}), &quot;&quot;, {!Loop_Stage_Cases.Reassignment_Log__c} &amp; BR()) &amp; TEXT({!$Flow.CurrentDateTime}) &amp; &quot; — BACKSTOP at deactivation: &quot; &amp; TEXT({!Count_Open_Cases}) &amp; &quot; cases to &quot; &amp; {!Backstop_Case_Target_Name} &amp; &quot;; &quot; &amp; TEXT({!Count_Accounts}) &amp; &quot; accounts, &quot; &amp; TEXT({!Count_Open_Opportunities}) &amp; &quot; opportunities, &quot; &amp; TEXT({!Count_Contacts}) &amp; &quot; contacts, &quot; &amp; TEXT({!Count_Open_Tasks}) &amp; &quot; tasks to &quot; &amp; {!Backstop_Target_Name} &amp; &quot;. User deactivated.&quot;</expression>
+    </formulas>
+    <formulas>
         <description>One open Case rendered as a single line for the Actor Action email list: case number, then subject. Built from the current item of Loop Owned Open Cases.</description>
         <name>Case_Line</name>
         <dataType>String</dataType>
@@ -770,6 +1659,56 @@
         <scale>0</scale>
     </formulas>
     <formulas>
+        <description>Counts whole days from the case&apos;s Escalation Sent Date to today. The Freeze Due outcome compares this against the rule&apos;s Freeze Grace Days, mirroring how Days Inactive Live drives the Warn and Escalate outcomes.</description>
+        <name>Days_Since_Escalation</name>
+        <dataType>Number</dataType>
+        <expression>{!$Flow.CurrentDate} - {!Loop_Stage_Cases.Escalation_Sent_Date__c}</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Whole days from the case Freeze Date to today; drives the Deactivate Due branch test.</description>
+        <name>Days_Since_Freeze</name>
+        <dataType>Number</dataType>
+        <expression>{!$Flow.CurrentDate} - {!Loop_Stage_Cases.Freeze_Date__c}</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Builds the new Reassignment Log value after a failed freeze: the existing log, a line break, then a dated FREEZE FAILED line carrying the Apex message. Mirrors the append formula in the Reassign Records flow.</description>
+        <name>Freeze_Log_Append</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Loop_Stage_Cases.Reassignment_Log__c}), &quot;&quot;, {!Loop_Stage_Cases.Reassignment_Log__c} &amp; BR()) &amp; TEXT({!$Flow.CurrentDateTime}) &amp; &quot; — FREEZE FAILED for &quot; &amp; {!Get_Stage_User.Name} &amp; &quot;: &quot; &amp; {!Freeze_Message}</expression>
+    </formulas>
+    <formulas>
+        <description>True when at least one record was still assigned to the dormant user at deactivation and got moved to a backstop.</description>
+        <name>fxBackstopApplied</name>
+        <dataType>Boolean</dataType>
+        <expression>{!Count_Open_Cases} + {!Count_Accounts} + {!Count_Open_Opportunities} + {!Count_Contacts} + {!Count_Open_Tasks} &gt; 0</expression>
+    </formulas>
+    <formulas>
+        <description>Whole subject line for the deactivation-skipped (exempt) admin email.</description>
+        <name>fxDeactExemptSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Deactivation skipped (exempt): &quot; &amp; {!Get_Stage_User.Name}</expression>
+    </formulas>
+    <formulas>
+        <description>Whole subject line for the deactivation report email (Send Email subjects cannot mix typed text with a resource).</description>
+        <name>fxDeactivationSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Deactivated: &quot; &amp; {!Get_Stage_User.Name}</expression>
+    </formulas>
+    <formulas>
+        <description>Subject line for the freeze failure email. Exists because the Send Email Subject input cannot mix typed text with a resource — same pattern as fxFreezeSubject.</description>
+        <name>fxFreezeFailureSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Freeze failed: &quot; &amp; {!Get_Stage_User.Name}</expression>
+    </formulas>
+    <formulas>
+        <description>Subject line for the freeze notice email. Exists because the Send Email Subject input cannot mix typed text with a resource — same pattern as fxEmailSubject in the Reassign Records flow.</description>
+        <name>fxFreezeSubject</name>
+        <dataType>String</dataType>
+        <expression>&quot;Account frozen: &quot; &amp; {!Get_Stage_User.Name}</expression>
+    </formulas>
+    <formulas>
         <name>Is_Exempt_Profile</name>
         <dataType>Boolean</dataType>
         <expression>CONTAINS(&quot;,&quot; &amp; SUBSTITUTE({!Get_Dormancy_Rule.Exempt_Profiles__c}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;, &quot;,&quot; &amp; SUBSTITUTE({!Get_Candidate_Profile.Name}, &quot; &quot;, &quot;&quot;) &amp; &quot;,&quot;)</expression>
@@ -806,6 +1745,21 @@
     <interviewLabel>Dormancy Daily Ladder {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Dormancy Daily Ladder</label>
     <loops>
+        <description>Walks the open Opportunities so they can be counted one by one.</description>
+        <name>Deact_Open_Opportunities</name>
+        <label>Deact Open Opportunities</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Open_Opps</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Deact_Opportunity</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Deact_Contacts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
         <name>Loop_Candidate_Users</name>
         <label>Loop Candidate Users</label>
         <locationX>0</locationX>
@@ -817,6 +1771,66 @@
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>Get_Stage_Cases</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the Accounts so they can be counted one by one.</description>
+        <name>Loop_Deact_Accounts</name>
+        <label>Loop Deact Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Accounts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Deact_Account</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Deact_Open_Opps</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the Contacts so they can be counted one by one.</description>
+        <name>Loop_Deact_Contacts</name>
+        <label>Loop Deact Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Deact_Contact</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Deact_Open_Tasks</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the open Cases so they can be counted one by one.</description>
+        <name>Loop_Deact_Open_Cases</name>
+        <label>Loop Deact Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Deact_Open_Cases</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Deact_Case</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Deact_Accounts</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <description>Walks the open Tasks so they can be counted one by one.</description>
+        <name>Loop_Deact_Open_Tasks</name>
+        <label>Loop Deact Open Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Owned_Open_Tasks</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count_One_Deact_Task</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Backstop_Target_Check</targetReference>
         </noMoreValuesConnector>
     </loops>
     <loops>
@@ -1060,6 +2074,79 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>The case&apos;s Actor, fetched as a User so their ID and name can stamp the transfer target.</description>
+        <name>Get_Backstop_Actor_User</name>
+        <label>Get Backstop Actor User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Backstop_Target_From_Actor</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Actor__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>The queue named on the Dormancy Rule, fetched as a Group record.</description>
+        <name>Get_Backstop_Case_Queue</name>
+        <label>Get Backstop Case Queue</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Case_Target_From_Queue</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Backstop_Case_Queue__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>The rule&apos;s fallback owner, fetched by the username stored on the Dormancy Rule.</description>
+        <name>Get_Backstop_Default_Owner</name>
+        <label>Get Backstop Default Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Backstop_Target_From_Default</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Username</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Dormancy_Rule.Backstop_Default_Owner__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Candidate_Exemption</name>
         <label>Get Candidate Exemption</label>
         <locationX>0</locationX>
@@ -1207,6 +2294,210 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <description>All Accounts still owned by the dormant user at deactivation.</description>
+        <name>Get_Deact_Accounts</name>
+        <label>Get Deact Accounts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Deact_Accounts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>The case&apos;s Actor, fetched for the report greeting.</description>
+        <name>Get_Deact_Actor_User</name>
+        <label>Get Deact Actor User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Deact_Actor_Info</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Actor__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>The case&apos;s Audience user, fetched for their report copy.</description>
+        <name>Get_Deact_Audience_User</name>
+        <label>Get Deact Audience User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Send_Deactivation_Report_Audience</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Audience__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>All Contacts still owned by the dormant user at deactivation.</description>
+        <name>Get_Deact_Contacts</name>
+        <label>Get Deact Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Deact_Contacts</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>All open Cases still owned by the dormant user at deactivation.</description>
+        <name>Get_Deact_Open_Cases</name>
+        <label>Get Deact Open Cases</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Deact_Open_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>All open Opportunities still owned by the dormant user at deactivation.</description>
+        <name>Get_Deact_Open_Opps</name>
+        <label>Get Deact Open Opps</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Deact_Open_Opportunities</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Opportunity</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>All open Tasks still owned by the dormant user at deactivation.</description>
+        <name>Get_Deact_Open_Tasks</name>
+        <label>Get Deact Open Tasks</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Deact_Open_Tasks</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Finds whether the dormant user holds the Dormancy Exemptions permission set at deactivation time.</description>
+        <name>Get_Deactivation_Exemption_Assignment</name>
+        <label>Get_Deactivation_Exemption_Assignment</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Deactivation_Exempt_Check</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AssigneeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Dormant_User__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>PermissionSetId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>0PSgK00000R9R4fWAF</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PermissionSetAssignment</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Dormancy_Rule</name>
         <label>Get Dormancy Rule</label>
         <locationX>0</locationX>
@@ -1281,6 +2572,57 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Dormancy_Case__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Freeze-stage copy of Get Actor User: loads the case&apos;s actor as a User record so the freeze notice can be addressed to them by name and email.</description>
+        <name>Get_Freeze_Actor_User</name>
+        <label>Get Freeze Actor User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Freeze_Actor_Info</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Actor__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Freeze-stage copy of Get Exemption Assignment: finds the Dormancy Exemptions permission set assignment for this case&apos;s dormant user, so the freeze branch re-checks exemption immediately before freezing.</description>
+        <name>Get_Freeze_Exemption_Assignment</name>
+        <label>Get Freeze Exemption Assignment</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Freeze_Exempt_Check</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AssigneeId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Dormant_User__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>PermissionSetId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>0PSgK00000R9R4fWAF</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PermissionSetAssignment</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -1540,6 +2882,153 @@
         <object>Dormancy_Case__c</object>
     </recordUpdates>
     <recordUpdates>
+        <description>Closes the case as Exempt; the Flow never deactivates an exempt user.</description>
+        <name>Close_Deactivation_Case_As_Exempt</name>
+        <label>Close Deactivation Case As Exempt</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Deactivation_Exempt_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Exempt</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <stringValue>Closed - Exempt</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Closes the case as Exempt when the freeze-stage exemption re-check finds the user holds the Dormancy Exemptions permission set. The user is not frozen.</description>
+        <name>Close_Freeze_Case_As_Exempt</name>
+        <label>Close Freeze Case As Exempt</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Exempt</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <stringValue>Closed - Exempt</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Closes the case as Deactivated and stamps the counts, the backstop flag, and the transfer log.</description>
+        <name>Update_Case_Deactivated</name>
+        <label>Update Case Deactivated</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Deact_Has_Actor</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Accounts_Count__c</field>
+            <value>
+                <elementReference>Count_Accounts</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Backstop_Applied__c</field>
+            <value>
+                <elementReference>fxBackstopApplied</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Contacts_Count__c</field>
+            <value>
+                <elementReference>Count_Contacts</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Deactivation_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Last_Transfer_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Cases_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Cases</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Opportunities_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Opportunities</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Open_Tasks_Count__c</field>
+            <value>
+                <elementReference>Count_Open_Tasks</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Reassignment_Log__c</field>
+            <value>
+                <elementReference>Backstop_Log_Append</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Deactivated</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value>
+                <stringValue>Closed - Deactivated</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
         <description>Stamps the current Dormancy Case after the escalate sends: Stage to Escalated, Escalation Sent Date to today, and the five record counts gathered by the loops. Runs last on purpose, so a failed send never stamps the case.</description>
         <name>Update_Case_Escalated</name>
         <label>Update Case Escalated</label>
@@ -1601,6 +3090,62 @@
         <object>Dormancy_Case__c</object>
     </recordUpdates>
     <recordUpdates>
+        <description>On a failed freeze, appends the dated failure line to the case&apos;s Reassignment Log. Stage deliberately stays Escalated so the next run retries the freeze.</description>
+        <name>Update_Case_Freeze_Failed</name>
+        <label>Update Case Freeze Failed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Freeze_Failure_Email</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Reassignment_Log__c</field>
+            <value>
+                <elementReference>Freeze_Log_Append</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Stamps the case Frozen with today&apos;s Freeze Date after the freeze succeeds and the notice is sent. Status stays Open so the case keeps counting down to deactivation.</description>
+        <name>Update_Case_Frozen</name>
+        <label>Update Case Frozen</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Loop_Stage_Cases</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Loop_Stage_Cases.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Freeze_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Stage__c</field>
+            <value>
+                <stringValue>Frozen</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
         <description>Stamps the case after the warning sends: Stage = Warned and Warning Sent Date = today, so the next run measures escalation from the live stage instead of warning twice.</description>
         <name>Update_Case_Warned</name>
         <label>Update Case Warned</label>
@@ -1630,6 +3175,177 @@
             </value>
         </inputAssignments>
         <object>Dormancy_Case__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Hands every Account to the backstop target.</description>
+        <name>Update_Deact_Accounts_Owner</name>
+        <label>Update Deact Accounts Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Deact_Opps_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Backstop_Target_Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Hands every open Case to the case-transfer target.</description>
+        <name>Update_Deact_Cases_Owner</name>
+        <label>Update Deact Cases Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Deact_Accounts_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Backstop_Case_Target_Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Hands every Contact to the backstop target.</description>
+        <name>Update_Deact_Contacts_Owner</name>
+        <label>Update Deact Contacts Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Deact_Tasks_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Backstop_Target_Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Hands every open Opportunity to the backstop target.</description>
+        <name>Update_Deact_Opps_Owner</name>
+        <label>Update Deact Opps Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Deact_Contacts_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Backstop_Target_Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Hands every open Task to the backstop target.</description>
+        <name>Update_Deact_Tasks_Owner</name>
+        <label>Update Deact Tasks Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Deactivate_User</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OwnerId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Backstop_Target_Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Switches the dormant user off once everything they owned has been handed over.</description>
+        <name>Update_Deactivate_User</name>
+        <label>Update Deactivate User</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_Case_Deactivated</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Stage_User.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>IsActive</field>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>User</object>
     </recordUpdates>
     <start>
         <locationX>0</locationX>
@@ -1689,6 +3405,33 @@ Thank you,
 Salesforce Administration</text>
     </textTemplates>
     <textTemplates>
+        <description>Admin notice sent when a case reaches deactivation but the user holds the Exempt from Dormancy permission; the account is NOT deactivated.</description>
+        <name>Deactivation_Exempt_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Deactivation skipped — {!Get_Stage_User.Name}
+
+{!Get_Stage_User.Name} reached the deactivation date on Dormancy Case {!Loop_Stage_Cases.Name}, but the account holds the Exempt from Dormancy permission, so it was NOT deactivated. The case is closed as Exempt.
+
+The account is still frozen. Unfreezing is a manual admin decision; the ladder will not touch this user again unless a new case opens.</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Final deactivation report body, sent to the actor (or fallback), the admin fallback address, and the audience when enabled.</description>
+        <name>Deactivation_Report_Body</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Deactivation report — {!Get_Stage_User.Name}
+
+{!Get_Stage_User.Name} was frozen on {!Loop_Stage_Cases.Freeze_Date__c} and has now been deactivated.
+
+Records still assigned at deactivation were moved to the backstop:
+Open cases: {!Count_Open_Cases} — to {!Backstop_Case_Target_Name}
+Accounts: {!Count_Accounts} — to {!Backstop_Target_Name}
+Open opportunities: {!Count_Open_Opportunities} — to {!Backstop_Target_Name}
+Contacts: {!Count_Contacts} — to {!Backstop_Target_Name}
+Open tasks: {!Count_Open_Tasks} — to {!Backstop_Target_Name}
+
+Dormancy Case {!Loop_Stage_Cases.Name} is closed as Deactivated. The full audit trail is in the case&apos;s Reassignment Log.</text>
+    </textTemplates>
+    <textTemplates>
         <description>Body of the stage-2 final notice email sent to the dormant user when their case escalates. Composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Plain Text view on purpose: the Send Email Body input renders content as plain text, and a Rich Text template leaked raw HTML tags in the Part 1 proof run on 2026-12-26. Wording mirrors the Dormancy User Final Notice email template.</description>
         <name>Final_Notice_Body</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
@@ -1702,6 +3445,18 @@ Your manager has been notified and given a list of the records you own so they c
 
 Thank you,
 Salesforce Administration</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Body of the email sent to the admin fallback address when the freeze Apex action reports a failure, so a failed freeze never passes silently.</description>
+        <name>Freeze_Failure_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;The dormant-user ladder tried to freeze {!Get_Stage_User.Name} and the freeze did not go through.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Reason from Salesforce: {!Freeze_Message}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Dormancy Case {!Loop_Stage_Cases.Name} is still at the Escalated stage, and the ladder will try again on the next run. This message was also written to the case&apos;s Reassignment Log.&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <description>Body of the email sent to the actor when a dormant user is frozen at stage 3.</description>
+        <name>Freeze_Notice_Body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hi {!Actor_Name},&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;{!Get_Stage_User.Name} has not signed in to Salesforce for {!Days_Inactive_Live} days. The escalation notice went out, the grace period has passed, and their account has now been frozen.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Nothing they own has moved. If any of their records still need a new owner, open Dormancy Case {!Loop_Stage_Cases.Name} and use Reassign Records.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;If {!Get_Stage_User.Name} does not sign in, the account will be deactivated and the license reclaimed in {!Get_Dormancy_Rule.Deactivate_After_Freeze_Days__c} days.&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <description>Body of the warning email sent to a dormant user when their case reaches the Warned stage, composed in the Flow because a template email cannot be sent to a User recipient with the case attached. Wording mirrors the Dormancy User Warning email template. Uses the stage user&apos;s first name, the last-activity date (never blank), and the live days-inactive count.</description>
@@ -1728,6 +3483,38 @@ Salesforce Administration</text>
     <variables>
         <description>Display name merged into the escalate-stage email bodies: the Actor user&apos;s name when the case has an Actor, otherwise &apos;your Salesforce admin&apos;. Set by assignment in the escalate branch after the Has Actor decision.</description>
         <name>Actor_Name</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Id that receives open Cases at deactivation — the backstop Case queue if one is configured, otherwise the backstop owner.</description>
+        <name>Backstop_Case_Target_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Display name of the Case target (queue name or owner name) for the log line and report.</description>
+        <name>Backstop_Case_Target_Name</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>User Id that receives Accounts, Opportunities, Contacts and Tasks at deactivation (the backstop owner).</description>
+        <name>Backstop_Target_Id</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Display name of the backstop owner, used in the deactivation log line and report email.</description>
+        <name>Backstop_Target_Name</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
@@ -1811,6 +3598,14 @@ Salesforce Administration</text>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
         <scale>0</scale>
+    </variables>
+    <variables>
+        <description>Holds the Message output from the Freeze User (Dormancy) Apex action, so the failure log formula and the admin email can use it.</description>
+        <name>Freeze_Message</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
     <variables>
         <description>Same, for open Opportunities.</description>
